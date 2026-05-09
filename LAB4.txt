@@ -1,0 +1,89 @@
+% ============================================================================
+% ЭКСПЕРТНАЯ СИСТЕМА: ДИАГНОСТИКА (ИСПРАВЛЕННАЯ ВЕРСИЯ)
+% ============================================================================
+
+% --- БАЗА ЗНАНИЙ ---
+
+hypothesis(fuel_system_fault).
+hypothesis(ignition_system_fault).
+hypothesis(cooling_system_fault).
+hypothesis(electrical_fault).
+
+% Правила: rule(ID, Гипотеза, [Список симптомов])
+rule(1, fuel_system_fault, [engine_starts_difficult, fuel_smell, black_smoke]).
+rule(2, ignition_system_fault, [engine_starts_difficult, misfiring, no_power]).
+rule(3, cooling_system_fault, [overheating, coolant_leak, steam_from_hood]).
+rule(4, electrical_fault, [no_crank, dim_lights, clicking_sound]).
+
+% Расшифровка симптомов
+symptom_name(engine_starts_difficult, 'Двигатель запускается с трудом').
+symptom_name(fuel_smell, 'Запах топлива').
+symptom_name(black_smoke, 'Черный дым').
+symptom_name(misfiring, 'Двигатель троит').
+symptom_name(no_power, 'Потеря мощности').
+symptom_name(overheating, 'Перегрев').
+symptom_name(coolant_leak, 'Течь антифриза').
+symptom_name(steam_from_hood, 'Пар из-под капота').
+symptom_name(no_crank, 'Стартер не крутит').
+symptom_name(dim_lights, 'Тусклый свет').
+symptom_name(clicking_sound, 'Щелканье реле').
+
+% Рекомендации
+recommendation(fuel_system_fault, 'Проверить бензонасос, форсунки и регулятор давления').
+recommendation(ignition_system_fault, 'Заменить свечи, катушки зажигания и бронепровода').
+recommendation(cooling_system_fault, 'Проверить уровень антифриза, термостат и помпу').
+recommendation(electrical_fault, 'Проверить заряд АКБ, клеммы и стартер').
+
+% --- ЛОГИКА ВЫВОДА (ИСПРАВЛЕННАЯ) ---
+
+% Основной предикат диагностики с отсечением дубликатов
+diagnose(ObservedSymptoms, diagnosis(Hypothesis, Rec, Confidence)) :-
+    rule(_, Hypothesis, RequiredSymptoms),
+    count_matching(ObservedSymptoms, RequiredSymptoms, MatchedCount),
+    length(RequiredSymptoms, TotalRequired),
+    TotalRequired > 0,
+    Confidence is (MatchedCount / TotalRequired) * 100,
+    Confidence >= 50,
+    recommendation(Hypothesis, Rec),
+    !.  % Отсечение для предотвращения дубликатов
+
+% Подсчет совпадений (упрощенная версия)
+count_matching([], _, 0).
+count_matching([H|T], List, Count) :-
+    member(H, List),
+    count_matching(T, List, Rest),
+    Count is Rest + 1.
+count_matching([_|T], List, Count) :-
+    count_matching(T, List, Count).
+
+% --- ТЕСТОВЫЕ СЦЕНАРИИ ---
+
+test_case_1(Result) :-
+    diagnose([engine_starts_difficult, fuel_smell], Result).
+
+test_case_2(Result) :-
+    diagnose([overheating, coolant_leak, steam_from_hood], Result).
+
+test_case_3(Result) :-
+    diagnose([no_crank, dim_lights, clicking_sound], Result).
+
+test_case_4(Result) :-
+    diagnose([overheating, fuel_smell], Result).
+
+% --- ПРИМЕРЫ ЗАПРОСОВ ---
+
+% Найти все возможные диагнозы (без дубликатов)
+example_all_diagnoses(Symptoms, AllResults) :-
+    findall(diagnosis(H, R, C), 
+            diagnose(Symptoms, diagnosis(H, R, C)), 
+            TempResults),
+    remove_duplicates(TempResults, AllResults).
+
+% Удаление дубликатов из списка
+remove_duplicates([], []).
+remove_duplicates([H|T], Result) :-
+    member(H, T),
+    remove_duplicates(T, Result).
+remove_duplicates([H|T], [H|Result]) :-
+    \+ member(H, T),
+    remove_duplicates(T, Result).

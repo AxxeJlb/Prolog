@@ -1,0 +1,13 @@
+Простая диагностика:
+test_case_1(R).
+
+test_case_2(R).
+
+Ручная диагностика:
+diagnose([misfiring, no_power], R).
+
+Поиск всех диагнозов
+example_all_diagnoses([engine_starts_difficult, fuel_smell, black_smoke], Results).
+
+Проверка нескольких симптомов:
+diagnose([overheating, coolant_leak], R).

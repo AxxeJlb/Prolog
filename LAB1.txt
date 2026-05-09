@@ -1,0 +1,11 @@
+big(bear).
+big(elephant).
+small(cat).
+
+brown(bear).
+blck(cat).
+gray(elephant).
+
+dark(X) :- black(X).
+dark(X) :- brown(X).
+

@@ -1,0 +1,419 @@
+import sys
+
+# ============================================================================
+# БАЗА ДАННЫХ (Имитация динамических фактов Prolog)
+# ============================================================================
+# В Prolog: :- dynamic клиент/6.
+# В Python: храним списки словарей.
+
+clients_db = []
+orders_db = []
+resources_db = []
+
+# ============================================================================
+# ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+# ============================================================================
+
+def clear_screen():
+    """Очистка экрана для разных ОС"""
+    import os
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+def input_int(prompt):
+    """Безопасный ввод целого числа"""
+    while True:
+        try:
+            val = input(prompt)
+            return int(val)
+        except ValueError:
+            print("Ошибка: Введите целое число!")
+
+def input_float(prompt):
+    """Безопасный ввод дробного числа"""
+    while True:
+        try:
+            val = input(prompt)
+            return float(val)
+        except ValueError:
+            print("Ошибка: Введите число!")
+
+def input_str(prompt):
+    """Ввод строки"""
+    return input(prompt).strip()
+
+# ============================================================================
+# ФУНКЦИИ ДОБАВЛЕНИЯ (Assert в Prolog)
+# ============================================================================
+
+def add_client():
+    print("\n=== Добавление нового клиента ===")
+    client_id = input_int("Введите ID клиента: ")
+    
+    # Проверка уникальности
+    if any(c['id'] == client_id for c in clients_db):
+        print("Ошибка: Клиент с таким ID уже существует!")
+        return
+
+    company = input_str("Название компании: ")
+    contact = input_str("ФИО контактного лица: ")
+    bill_addr = input_str("Адрес выставления счета: ")
+    deliv_addr = input_str("Адрес доставки: ")
+    phone = input_str("Телефон: ")
+    fax = input_str("Факс: ")
+
+    clients_db.append({
+        'id': client_id,
+        'company': company,
+        'contact': contact,
+        'bill_addr': bill_addr,
+        'deliv_addr': deliv_addr,
+        'phone': phone,
+        'fax': fax
+    })
+    print("✅ Клиент успешно добавлен!")
+
+def add_order():
+    print("\n=== Добавление нового заказа ===")
+    order_id = input_int("Введите ID заказа: ")
+    
+    if any(o['id'] == order_id for o in orders_db):
+        print("Ошибка: Заказ с таким ID уже существует!")
+        return
+
+    client_id = input_int("ID клиента: ")
+    if not any(c['id'] == client_id for c in clients_db):
+        print(f"Ошибка: Клиент с ID {client_id} не найден!")
+        return
+
+    order_type = input_str("Тип заказа (покупка/гарантийный_ремонт/негарантийный_ремонт): ")
+    total_cost = input_float("Общая стоимость: ")
+    product = input_str("Товар: ")
+    manufacturer = input_str("Изготовитель: ")
+    model = input_str("Модель: ")
+    serial_num = input_str("Серийный номер: ")
+    fault_desc = input_str("Описание неисправности: ")
+    order_date = input_str("Дата получения заказа (ГГГГ-ММ-ДД): ")
+    deadline = input_str("Срок завершения (ГГГГ-ММ-ДД): ")
+    delivery_date = input_str("Дата поставки (ГГГГ-ММ-ДД): ")
+
+    orders_db.append({
+        'id': order_id,
+        'client_id': client_id,
+        'type': order_type,
+        'total_cost': total_cost,
+        'product': product,
+        'manufacturer': manufacturer,
+        'model': model,
+        'serial_num': serial_num,
+        'fault_desc': fault_desc,
+        'order_date': order_date,
+        'deadline': deadline,
+        'delivery_date': delivery_date
+    })
+    print("✅ Заказ успешно добавлен!")
+
+def add_resource():
+    print("\n=== Добавление ресурса ===")
+    res_id = input_int("Введите ID ресурса: ")
+    
+    if any(r['id'] == res_id for r in resources_db):
+        print("Ошибка: Ресурс с таким ID уже существует!")
+        return
+
+    worker = input_str("ФИО исполнителя: ")
+    dept = input_str("Отдел: ")
+    phone = input_str("Телефон: ")
+    hours = input_float("Число рабочих часов: ")
+    rate = input_float("Ставка зарплаты: ")
+    equip = input_str("Необходимое оборудование: ")
+    materials = input_str("Наличие материалов: ")
+
+    resources_db.append({
+        'id': res_id,
+        'worker': worker,
+        'dept': dept,
+        'phone': phone,
+        'hours': hours,
+        'rate': rate,
+        'equip': equip,
+        'materials': materials
+    })
+    print("✅ Ресурс успешно добавлен!")
+
+# ============================================================================
+# ФУНКЦИИ ПРОСМОТРА
+# ============================================================================
+
+def view_clients():
+    print("\n=== Список всех клиентов ===")
+    if not clients_db:
+        print("Список клиентов пуст.")
+        return
+    
+    for c in clients_db:
+        print(f"ID: {c['id']}")
+        print(f"  Компания: {c['company']}")
+        print(f"  Контакт: {c['contact']}")
+        print(f"  Адрес счета: {c['bill_addr']}")
+        print(f"  Телефон: {c['phone']}")
+        print("-" * 30)
+
+def view_orders():
+    print("\n=== Список всех заказов ===")
+    if not orders_db:
+        print("Список заказов пуст.")
+        return
+    
+    for o in orders_db:
+        print(f"ID заказа: {o['id']}")
+        print(f"  ID клиента: {o['client_id']}")
+        print(f"  Тип: {o['type']}")
+        print(f"  Стоимость: {o['total_cost']}")
+        print(f"  Товар: {o['product']} {o['model']}")
+        print(f"  Дата: {o['order_date']}")
+        print("-" * 30)
+
+def view_resources():
+    print("\n=== Список всех ресурсов ===")
+    if not resources_db:
+        print("Список ресурсов пуст.")
+        return
+    
+    for r in resources_db:
+        print(f"ID: {r['id']}")
+        print(f"  Исполнитель: {r['worker']}")
+        print(f"  Отдел: {r['dept']}")
+        print(f"  Часы: {r['hours']}")
+        print("-" * 30)
+
+# ============================================================================
+# ЗАПРОСЫ И СВЯЗИ (1:N)
+# ============================================================================
+
+def show_client_orders():
+    print("\n=== Клиенты и их заказы (связь 1:N) ===")
+    if not clients_db:
+        print("Нет данных.")
+        return
+
+    for c in clients_db:
+        print(f"Клиент: {c['company']} (ID: {c['id']})")
+        print(f"  Контакт: {c['contact']}")
+        print("  Заказы:")
+        
+        client_orders = [o for o in orders_db if o['client_id'] == c['id']]
+        
+        if not client_orders:
+            print("    (нет заказов)")
+        else:
+            for o in client_orders:
+                print(f"    - #{o['id']} | {o['type']} | {o['product']} | {o['total_cost']} руб.")
+        print("-" * 30)
+
+def search_client_orders():
+    print("\n=== Поиск заказов клиента ===")
+    client_id = input_int("Введите ID клиента: ")
+    
+    client = next((c for c in clients_db if c['id'] == client_id), None)
+    if not client:
+        print(f"Клиент с ID {client_id} не найден.")
+        return
+
+    print(f"Клиент: {client['company']}")
+    print("Заказы:")
+    
+    client_orders = [o for o in orders_db if o['client_id'] == client_id]
+    if not client_orders:
+        print("  (нет заказов)")
+    else:
+        for o in client_orders:
+            print(f"  ID {o['id']}: {o['type']} | {o['product']} | {o['total_cost']} руб.")
+
+# ============================================================================
+# УДАЛЕНИЕ (Retract)
+# ============================================================================
+
+def delete_client():
+    print("\n=== Удаление клиента ===")
+    client_id = input_int("Введите ID клиента: ")
+    
+    client = next((c for c in clients_db if c['id'] == client_id), None)
+    if not client:
+        print(f"Клиент с ID {client_id} не найден.")
+        return
+
+    # Каскадное удаление заказов (как в Prolog: retractall(order(_, Id, ...)))
+    orders_to_delete = [o for o in orders_db if o['client_id'] == client_id]
+    for o in orders_to_delete:
+        orders_db.remove(o)
+    
+    clients_db.remove(client)
+    print(f"✅ Клиент '{client['company']}' и его {len(orders_to_delete)} заказов удалены!")
+
+def delete_order():
+    print("\n=== Удаление заказа ===")
+    order_id = input_int("Введите ID заказа: ")
+    
+    order = next((o for o in orders_db if o['id'] == order_id), None)
+    if not order:
+        print(f"Заказ с ID {order_id} не найден.")
+        return
+
+    orders_db.remove(order)
+    print(f"✅ Заказ #{order_id} удален!")
+
+def delete_resource():
+    print("\n=== Удаление ресурса ===")
+    res_id = input_int("Введите ID ресурса: ")
+    
+    res = next((r for r in resources_db if r['id'] == res_id), None)
+    if not res:
+        print(f"Ресурс с ID {res_id} не найден.")
+        return
+
+    resources_db.remove(res)
+    print(f"✅ Ресурс '{res['worker']}' удален!")
+
+# ============================================================================
+# РЕДАКТИРОВАНИЕ
+# ============================================================================
+
+def edit_client():
+    print("\n=== Редактирование клиента ===")
+    client_id = input_int("Введите ID клиента: ")
+    
+    client = next((c for c in clients_db if c['id'] == client_id), None)
+    if not client:
+        print(f"Клиент с ID {client_id} не найден.")
+        return
+
+    print(f"Текущие данные: {client['company']}")
+    
+    # Простое редактирование (ввод нового или Enter для сохранения старого)
+    new_company = input_str(f"Новое название (Enter - оставить '{client['company']}'): ")
+    if new_company: client['company'] = new_company
+    
+    new_contact = input_str(f"Новое ФИО (Enter - оставить '{client['contact']}'): ")
+    if new_contact: client['contact'] = new_contact
+    
+    new_phone = input_str(f"Новый телефон (Enter - оставить '{client['phone']}'): ")
+    if new_phone: client['phone'] = new_phone
+    
+    print("✅ Данные клиента обновлены!")
+
+# ============================================================================
+# СТАТИСТИКА
+# ============================================================================
+
+def show_statistics():
+    print("\n=== Статистика отдела продаж ===")
+    
+    total_clients = len(clients_db)
+    total_orders = len(orders_db)
+    total_cost = sum(o['total_cost'] for o in orders_db)
+    avg_cost = total_cost / total_orders if total_orders > 0 else 0
+    
+    print(f"Всего клиентов: {total_clients}")
+    print(f"Всего заказов: {total_orders}")
+    print(f"Общая стоимость: {total_cost:.2f} руб.")
+    print(f"Средняя стоимость: {avg_cost:.2f} руб.")
+    
+    print("\nЗаказы по типам:")
+    types = ['покупка', 'гарантийный_ремонт', 'негарантийный_ремонт']
+    for t in types:
+        count = sum(1 for o in orders_db if o['type'] == t)
+        print(f"  {t}: {count} заказов")
+
+# ============================================================================
+# ТЕСТОВЫЕ ДАННЫЕ
+# ============================================================================
+
+def init_test_data():
+    global clients_db, orders_db, resources_db
+    clients_db = []
+    orders_db = []
+    resources_db = []
+    
+    print("\n=== Инициализация тестовых данных ===")
+    
+    clients_db.extend([
+        {'id': 1, 'company': 'ООО ТехноПром', 'contact': 'Иванов И.И.', 'bill_addr': 'Москва', 'deliv_addr': 'Москва', 'phone': '+74951234567', 'fax': ''},
+        {'id': 2, 'company': 'ЗАО СтройМастер', 'contact': 'Петрова А.С.', 'bill_addr': 'СПб', 'deliv_addr': 'СПб', 'phone': '+78122345678', 'fax': ''},
+        {'id': 3, 'company': 'ИП Сидоров', 'contact': 'Сидоров А.В.', 'bill_addr': 'Новосибирск', 'deliv_addr': 'Новосибирск', 'phone': '+73833456789', 'fax': ''}
+    ])
+    
+    orders_db.extend([
+        {'id': 101, 'client_id': 1, 'type': 'покупка', 'total_cost': 150000.0, 'product': 'Станок', 'manufacturer': 'СтанкоПром', 'model': 'ST-2000', 'serial_num': 'SN123', 'fault_desc': '-', 'order_date': '2024-01-15', 'deadline': '2024-02-15', 'delivery_date': '2024-02-10'},
+        {'id': 102, 'client_id': 1, 'type': 'гарантийный_ремонт', 'total_cost': 0.0, 'product': 'Станок', 'manufacturer': 'СтанкоПром', 'model': 'ST-2000', 'serial_num': 'SN123', 'fault_desc': 'Двигатель', 'order_date': '2024-03-01', 'deadline': '2024-03-10', 'delivery_date': '2024-03-08'},
+        {'id': 103, 'client_id': 2, 'type': 'покупка', 'total_cost': 85000.0, 'product': 'Дрель', 'manufacturer': 'Bosch', 'model': 'GBM-13', 'serial_num': 'SN678', 'fault_desc': '-', 'order_date': '2024-02-01', 'deadline': '2024-02-20', 'delivery_date': '2024-02-18'},
+        {'id': 104, 'client_id': 2, 'type': 'негарантийный_ремонт', 'total_cost': 12500.0, 'product': 'Дрель', 'manufacturer': 'Bosch', 'model': 'GBM-13', 'serial_num': 'SN678', 'fault_desc': 'Щетки', 'order_date': '2024-03-15', 'deadline': '2024-03-20', 'delivery_date': '2024-03-19'},
+        {'id': 105, 'client_id': 3, 'type': 'покупка', 'total_cost': 32000.0, 'product': 'Перфоратор', 'manufacturer': 'Makita', 'model': 'HR2470', 'serial_num': 'SN111', 'fault_desc': '-', 'order_date': '2024-03-01', 'deadline': '2024-03-15', 'delivery_date': '2024-03-14'}
+    ])
+    
+    resources_db.extend([
+        {'id': 1, 'worker': 'Смирнов П.И.', 'dept': 'Отдел продаж', 'phone': '+74951112233', 'hours': 40.0, 'rate': 500.0, 'equip': 'ПК', 'materials': 'да'},
+        {'id': 2, 'worker': 'Козлова М.П.', 'dept': 'Сервис', 'phone': '+74952223344', 'hours': 35.0, 'rate': 450.0, 'equip': 'Инструменты', 'materials': 'да'}
+    ])
+    
+    print("✅ Тестовые данные загружены!")
+    print(f"Всего клиентов: {len(clients_db)}, заказов: {len(orders_db)}, ресурсов: {len(resources_db)}")
+
+# ============================================================================
+# ГЛАВНОЕ МЕНЮ
+# ============================================================================
+
+def show_menu():
+    print("\n" + "="*40)
+    print("   МЕНЮ: БАЗА ДАННЫХ ОТДЕЛА ПРОДАЖ")
+    print("="*40)
+    print("1.  Добавить клиента")
+    print("2.  Добавить заказ")
+    print("3.  Добавить ресурс")
+    print("4.  Показать всех клиентов")
+    print("5.  Показать все заказы")
+    print("6.  Показать все ресурсы")
+    print("7.  Показать связь клиенты-заказы (1:N)")
+    print("8.  Найти заказы клиента")
+    print("9.  Удалить клиента (каскадно)")
+    print("10. Удалить заказ")
+    print("11. Удалить ресурс")
+    print("12. Редактировать клиента")
+    print("13. Показать статистику")
+    print("14. Загрузить тестовые данные")
+    print("0.  Выход")
+    print("="*40)
+
+def main():
+    print("Добро пожаловать в систему отдела продаж (Вариант 6)")
+    print("Рекомендуется сначала загрузить тестовые данные (пункт 14)")
+    
+    while True:
+        show_menu()
+        try:
+            choice = int(input("Выберите пункт меню: "))
+        except ValueError:
+            print("Ошибка: Введите число!")
+            continue
+            
+        if choice == 0:
+            print("Выход из программы. До свидания!")
+            break
+        elif choice == 1: add_client()
+        elif choice == 2: add_order()
+        elif choice == 3: add_resource()
+        elif choice == 4: view_clients()
+        elif choice == 5: view_orders()
+        elif choice == 6: view_resources()
+        elif choice == 7: show_client_orders()
+        elif choice == 8: search_client_orders()
+        elif choice == 9: delete_client()
+        elif choice == 10: delete_order()
+        elif choice == 11: delete_resource()
+        elif choice == 12: edit_client()
+        elif choice == 13: show_statistics()
+        elif choice == 14: init_test_data()
+        else:
+            print("Неверный пункт меню!")
+
+if __name__ == "__main__":
+    main()
